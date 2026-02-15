@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NBA JAM</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700;900&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a1a;
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        /* ── Header ── */
+        .header {
+            text-align: center;
+            padding: 30px 20px 10px;
+            background: linear-gradient(180deg, #1a1a3e 0%, #0a0a1a 100%);
+        }
+        .header h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(3rem, 8vw, 6rem);
+            letter-spacing: 6px;
+            background: linear-gradient(135deg, #ff6b35, #f7c948, #ff6b35);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: none;
+            filter: drop-shadow(0 0 30px rgba(255, 107, 53, 0.3));
+        }
+        .header .subtitle {
+            font-size: 0.95rem;
+            color: #888;
+            margin-top: 4px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        .header .season {
+            font-size: 0.85rem;
+            color: #f7c948;
+            margin-top: 6px;
+            font-weight: 600;
+        }
+
+        /* ── Refresh ── */
+        .refresh-bar {
+            text-align: center;
+            padding: 16px 20px;
+        }
+        .refresh-btn {
+            background: linear-gradient(135deg, #ff6b35, #e8552e);
+            color: #fff;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: all 0.2s;
+        }
+        .refresh-btn:hover { transform: scale(1.05); box-shadow: 0 0 20px rgba(255,107,53,0.4); }
+        .refresh-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .last-updated {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 8px;
+        }
+        .status-msg {
+            font-size: 0.85rem;
+            color: #f7c948;
+            margin-top: 6px;
+            min-height: 1.2em;
+        }
+
+        /* ── Scoreboard ── */
+        .scoreboard {
+            max-width: 700px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+        .scoreboard-title {
+            text-align: center;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.8rem;
+            letter-spacing: 3px;
+            color: #f7c948;
+            margin-bottom: 16px;
+        }
+        .player-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(135deg, #1a1a3e, #12122a);
+            border: 1px solid #2a2a5a;
+            border-radius: 12px;
+            padding: 20px 28px;
+            margin-bottom: 12px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .player-card.rank-1 {
+            border-color: #f7c948;
+            box-shadow: 0 0 20px rgba(247, 201, 72, 0.15);
+        }
+        .player-card.rank-1::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #f7c948, #ff6b35);
+        }
+        .player-rank {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.2rem;
+            color: #444;
+            width: 50px;
+        }
+        .player-card.rank-1 .player-rank { color: #f7c948; }
+        .player-card.rank-2 .player-rank { color: #aaa; }
+        .player-card.rank-3 .player-rank { color: #cd7f32; }
+        .player-info { flex: 1; margin-left: 12px; }
+        .player-name {
+            font-size: 1.4rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .player-breakdown {
+            font-size: 0.8rem;
+            color: #888;
+            margin-top: 4px;
+        }
+        .player-score {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.8rem;
+            letter-spacing: 1px;
+        }
+        .player-card.rank-1 .player-score { color: #4ade80; }
+        .player-card.rank-2 .player-score { color: #94a3b8; }
+        .player-card.rank-3 .player-score { color: #fb923c; }
+        .score-label {
+            font-size: 0.7rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-align: right;
+        }
+
+        /* ── Standings Detail ── */
+        .standings-section {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .conference-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.6rem;
+            letter-spacing: 3px;
+            color: #f7c948;
+            text-align: center;
+            margin: 30px 0 16px;
+        }
+        .standings-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+        .standings-table thead th {
+            background: #1a1a3e;
+            padding: 12px 10px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #888;
+            border-bottom: 2px solid #2a2a5a;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .standings-table tbody td {
+            padding: 10px;
+            border-bottom: 1px solid #1a1a3e;
+            font-size: 0.9rem;
+            text-align: center;
+            vertical-align: middle;
+        }
+        .standings-table tbody tr:hover {
+            background: rgba(255,255,255,0.03);
+        }
+        .team-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-align: left;
+        }
+        .team-logo {
+            width: 30px;
+            height: 30px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+        .team-name {
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .seed-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            min-width: 32px;
+        }
+        .accuracy-good { background: rgba(74, 222, 128, 0.15); color: #4ade80; }
+        .accuracy-ok { background: rgba(250, 204, 21, 0.15); color: #facc15; }
+        .accuracy-bad { background: rgba(248, 113, 113, 0.15); color: #f87171; }
+
+        /* ── Loading ── */
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+            font-size: 1.1rem;
+        }
+        .spinner {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border: 3px solid #333;
+            border-top-color: #f7c948;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 12px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ── Footer ── */
+        .footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: #444;
+            font-size: 0.75rem;
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 700px) {
+            .standings-table { font-size: 0.8rem; }
+            .standings-table thead th { padding: 8px 4px; font-size: 0.65rem; }
+            .standings-table tbody td { padding: 8px 4px; }
+            .team-logo { width: 22px; height: 22px; }
+            .team-name { font-size: 0.8rem; }
+            .player-card { padding: 16px 18px; }
+            .player-score { font-size: 2.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>NBA JAM</h1>
+    <div class="subtitle">Season Prediction Scoreboard</div>
+    <div class="season">2024-25 Season</div>
+</div>
+
+<div class="refresh-bar">
+    <button class="refresh-btn" id="refreshBtn" onclick="fetchStandings()">
+        Refresh Standings
+    </button>
+    <div class="last-updated" id="lastUpdated"></div>
+    <div class="status-msg" id="statusMsg"></div>
+</div>
+
+<div class="scoreboard" id="scoreboard">
+    <div class="loading"><div class="spinner"></div><br>Click "Refresh Standings" to load scores</div>
+</div>
+
+<div class="standings-section" id="standingsSection">
+    <!-- Populated by JS -->
+</div>
+
+<div class="footer">
+    NBA JAM Prediction Scoreboard &middot; Standings via ESPN
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// PLAYER PREDICTIONS (hardcoded from Google Sheet)
+// ═══════════════════════════════════════════════════════════
+
+const PLAYERS = {
+    Aaron: {
+        east: [
+            "Cleveland Cavaliers",
+            "New York Knicks",
+            "Orlando Magic",
+            "Atlanta Hawks",
+            "Milwaukee Bucks",
+            "Detroit Pistons",
+            "Boston Celtics",
+            "Miami Heat",
+            "Philadelphia 76ers",
+            "Toronto Raptors",
+            "Charlotte Hornets",
+            "Indiana Pacers",
+            "Chicago Bulls",
+            "Brooklyn Nets",
+            "Washington Wizards"
+        ],
+        west: [
+            "Oklahoma City Thunder",
+            "Houston Rockets",
+            "Denver Nuggets",
+            "Minnesota Timberwolves",
+            "Los Angeles Lakers",
+            "Golden State Warriors",
+            "Los Angeles Clippers",
+            "Dallas Mavericks",
+            "Memphis Grizzlies",
+            "San Antonio Spurs",
+            "Phoenix Suns",
+            "New Orleans Pelicans",
+            "Sacramento Kings",
+            "Utah Jazz",
+            "Portland Trail Blazers"
+        ]
+    },
+    Austin: {
+        east: [
+            "Cleveland Cavaliers",
+            "Orlando Magic",
+            "New York Knicks",
+            "Boston Celtics",
+            "Detroit Pistons",
+            "Milwaukee Bucks",
+            "Atlanta Hawks",
+            "Philadelphia 76ers",
+            "Toronto Raptors",
+            "Indiana Pacers",
+            "Miami Heat",
+            "Chicago Bulls",
+            "Charlotte Hornets",
+            "Washington Wizards",
+            "Brooklyn Nets"
+        ],
+        west: [
+            "Oklahoma City Thunder",
+            "Houston Rockets",
+            "Dallas Mavericks",
+            "Denver Nuggets",
+            "Minnesota Timberwolves",
+            "New Orleans Pelicans",
+            "San Antonio Spurs",
+            "Los Angeles Clippers",
+            "Golden State Warriors",
+            "Memphis Grizzlies",
+            "Los Angeles Lakers",
+            "Portland Trail Blazers",
+            "Phoenix Suns",
+            "Sacramento Kings",
+            "Utah Jazz"
+        ]
+    },
+    Paul: {
+        east: [
+            "New York Knicks",
+            "Cleveland Cavaliers",
+            "Orlando Magic",
+            "Atlanta Hawks",
+            "Indiana Pacers",
+            "Philadelphia 76ers",
+            "Detroit Pistons",
+            "Toronto Raptors",
+            "Miami Heat",
+            "Brooklyn Nets",
+            "Milwaukee Bucks",
+            "Chicago Bulls",
+            "Boston Celtics",
+            "Washington Wizards",
+            "Charlotte Hornets"
+        ],
+        west: [
+            "Oklahoma City Thunder",
+            "Denver Nuggets",
+            "Minnesota Timberwolves",
+            "Los Angeles Clippers",
+            "Houston Rockets",
+            "Dallas Mavericks",
+            "Golden State Warriors",
+            "San Antonio Spurs",
+            "Los Angeles Lakers",
+            "Memphis Grizzlies",
+            "Portland Trail Blazers",
+            "Phoenix Suns",
+            "Sacramento Kings",
+            "New Orleans Pelicans",
+            "Utah Jazz"
+        ]
+    }
+};
+
+// ═══════════════════════════════════════════════════════════
+// NBA TEAM DATA (logos via NBA CDN)
+// ═══════════════════════════════════════════════════════════
+
+const TEAM_ABBR = {
+    "Atlanta Hawks": "ATL",
+    "Boston Celtics": "BOS",
+    "Brooklyn Nets": "BKN",
+    "Charlotte Hornets": "CHA",
+    "Chicago Bulls": "CHI",
+    "Cleveland Cavaliers": "CLE",
+    "Dallas Mavericks": "DAL",
+    "Denver Nuggets": "DEN",
+    "Detroit Pistons": "DET",
+    "Golden State Warriors": "GSW",
+    "Houston Rockets": "HOU",
+    "Indiana Pacers": "IND",
+    "Los Angeles Clippers": "LAC",
+    "Los Angeles Lakers": "LAL",
+    "Memphis Grizzlies": "MEM",
+    "Miami Heat": "MIA",
+    "Milwaukee Bucks": "MIL",
+    "Minnesota Timberwolves": "MIN",
+    "New Orleans Pelicans": "NOP",
+    "New York Knicks": "NYK",
+    "Oklahoma City Thunder": "OKC",
+    "Orlando Magic": "ORL",
+    "Philadelphia 76ers": "PHI",
+    "Phoenix Suns": "PHX",
+    "Portland Trail Blazers": "POR",
+    "Sacramento Kings": "SAC",
+    "San Antonio Spurs": "SAS",
+    "Toronto Raptors": "TOR",
+    "Utah Jazz": "UTA",
+    "Washington Wizards": "WAS"
+};
+
+// ESPN team IDs for logo URLs (CORS-friendly)
+const ESPN_IDS = {
+    "ATL": 1, "BOS": 2, "BKN": 17, "CHA": 30, "CHI": 4,
+    "CLE": 5, "DAL": 6, "DEN": 7, "DET": 8, "GSW": 9,
+    "HOU": 10, "IND": 11, "LAC": 12, "LAL": 13, "MEM": 29,
+    "MIA": 14, "MIL": 15, "MIN": 16, "NOP": 3, "NYK": 18,
+    "OKC": 25, "ORL": 19, "PHI": 20, "PHX": 21, "POR": 22,
+    "SAC": 23, "SAS": 24, "TOR": 28, "UTA": 26, "WAS": 27
+};
+
+// Stores logo URLs from ESPN API response (populated on fetch)
+let teamLogos = {};
+
+function teamLogo(teamName) {
+    // Use ESPN-fetched logo if available
+    if (teamLogos[teamName]) return teamLogos[teamName];
+    // Fallback to ESPN CDN using abbreviation
+    const abbr = TEAM_ABBR[teamName];
+    const id = ESPN_IDS[abbr];
+    if (!id) return '';
+    return `https://a.espncdn.com/i/teamlogos/nba/500/${abbr.toLowerCase()}.png`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// STANDINGS FETCHING (ESPN API — free, no key, CORS-friendly)
+// ═══════════════════════════════════════════════════════════
+
+let currentStandings = { east: {}, west: {} };
+
+// ESPN uses "LA Clippers" — normalize to match our prediction names
+const NAME_NORMALIZE = {
+    "LA Clippers": "Los Angeles Clippers",
+    "LA Lakers": "Los Angeles Lakers"
+};
+
+function normalizeName(name) {
+    return NAME_NORMALIZE[name] || name;
+}
+
+async function fetchStandings() {
+    const btn = document.getElementById('refreshBtn');
+    const status = document.getElementById('statusMsg');
+    btn.disabled = true;
+    status.textContent = 'Fetching standings from ESPN...';
+
+    try {
+        const url = 'https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?season=2025';
+        const resp = await fetch(url);
+
+        if (!resp.ok) throw new Error(`ESPN API returned ${resp.status}`);
+
+        const data = await resp.json();
+        parseESPN(data);
+        status.textContent = '';
+    } catch (err) {
+        console.error('ESPN API failed:', err);
+        status.textContent = 'Could not fetch standings. Check your connection and try again.';
+        btn.disabled = false;
+        return;
+    }
+
+    const now = new Date();
+    document.getElementById('lastUpdated').textContent =
+        `Last updated: ${now.toLocaleDateString()} ${now.toLocaleTimeString()}`;
+    btn.disabled = false;
+
+    localStorage.setItem('nbaJamStandings', JSON.stringify(currentStandings));
+    localStorage.setItem('nbaJamLogos', JSON.stringify(teamLogos));
+    localStorage.setItem('nbaJamTimestamp', now.toISOString());
+
+    renderAll();
+}
+
+function parseESPN(data) {
+    const east = {};
+    const west = {};
+
+    for (const conf of data.children) {
+        const isEast = conf.name.includes('Eastern');
+        const bucket = isEast ? east : west;
+
+        for (const entry of conf.standings.entries) {
+            const rawName = entry.team.displayName;
+            const teamName = normalizeName(rawName);
+            const seedStat = entry.stats.find(s => s.name === 'playoffSeed');
+            const seed = seedStat ? seedStat.value : null;
+
+            if (seed !== null) bucket[teamName] = seed;
+
+            // Store logo URL from ESPN response
+            if (entry.team.logos && entry.team.logos.length > 0) {
+                teamLogos[teamName] = entry.team.logos[0].href;
+            }
+        }
+    }
+
+    currentStandings = { east, west };
+}
+
+// ═══════════════════════════════════════════════════════════
+// SCORING ENGINE
+// ═══════════════════════════════════════════════════════════
+
+function calcAccuracy(predictedArray, actualStandings) {
+    // predictedArray is ["Team A", "Team B", ...] where index 0 = seed 1
+    // actualStandings is { "Team A": 1, "Team B": 3, ... }
+    const totalTeams = 15;
+    let sumAccuracy = 0;
+    let counted = 0;
+
+    predictedArray.forEach((team, idx) => {
+        const predictedSeed = idx + 1;
+        const actualSeed = actualStandings[team];
+        if (actualSeed === undefined) return; // team not found in standings yet
+
+        const diff = Math.abs(predictedSeed - actualSeed);
+        const maxDiff = totalTeams - 1; // 14
+        const accuracy = ((maxDiff - diff) / maxDiff) * 100;
+        sumAccuracy += accuracy;
+        counted++;
+    });
+
+    return counted > 0 ? sumAccuracy / counted : 0;
+}
+
+function getPlayerScores() {
+    const scores = [];
+
+    for (const [name, preds] of Object.entries(PLAYERS)) {
+        const eastAcc = calcAccuracy(preds.east, currentStandings.east);
+        const westAcc = calcAccuracy(preds.west, currentStandings.west);
+        const combined = (eastAcc + westAcc) / 2;
+
+        scores.push({
+            name,
+            east: eastAcc,
+            west: westAcc,
+            combined
+        });
+    }
+
+    // Sort by combined descending
+    scores.sort((a, b) => b.combined - a.combined);
+    return scores;
+}
+
+function getTeamAccuracy(team, predictedSeed, conference) {
+    const actual = currentStandings[conference][team];
+    if (actual === undefined) return null;
+    const diff = Math.abs(predictedSeed - actual);
+    const maxDiff = 14;
+    return ((maxDiff - diff) / maxDiff) * 100;
+}
+
+// ═══════════════════════════════════════════════════════════
+// RENDERING
+// ═══════════════════════════════════════════════════════════
+
+function renderAll() {
+    renderScoreboard();
+    renderStandings();
+}
+
+function renderScoreboard() {
+    const scores = getPlayerScores();
+    const container = document.getElementById('scoreboard');
+
+    let html = '<div class="scoreboard-title">Leaderboard</div>';
+
+    scores.forEach((p, i) => {
+        const rank = i + 1;
+        html += `
+        <div class="player-card rank-${rank}">
+            <div class="player-rank">#${rank}</div>
+            <div class="player-info">
+                <div class="player-name">${p.name}</div>
+                <div class="player-breakdown">East: ${p.east.toFixed(1)}% &middot; West: ${p.west.toFixed(1)}%</div>
+            </div>
+            <div>
+                <div class="player-score">${p.combined.toFixed(1)}%</div>
+                <div class="score-label">Accuracy</div>
+            </div>
+        </div>`;
+    });
+
+    container.innerHTML = html;
+}
+
+function renderStandings() {
+    const container = document.getElementById('standingsSection');
+    let html = '';
+
+    ['east', 'west'].forEach(conf => {
+        const confLabel = conf === 'east' ? 'Eastern Conference' : 'Western Conference';
+
+        // Build actual standings sorted by seed
+        const actualTeams = Object.entries(currentStandings[conf])
+            .sort((a, b) => a[1] - b[1]);
+
+        html += `<div class="conference-title">${confLabel}</div>`;
+        html += `<table class="standings-table"><thead><tr>
+            <th style="text-align:left;padding-left:14px">Seed</th>
+            <th style="text-align:left">Team</th>
+            <th>Aaron</th>
+            <th>Austin</th>
+            <th>Paul</th>
+        </tr></thead><tbody>`;
+
+        actualTeams.forEach(([team, actualSeed]) => {
+            const logo = teamLogo(team);
+            const logoImg = logo ? `<img class="team-logo" src="${logo}" alt="" onerror="this.style.display='none'">` : '';
+
+            html += `<tr>
+                <td style="text-align:left;padding-left:14px;font-weight:700;color:#f7c948;">${actualSeed}</td>
+                <td><div class="team-cell">${logoImg}<span class="team-name">${team}</span></div></td>`;
+
+            ['Aaron', 'Austin', 'Paul'].forEach(player => {
+                const preds = PLAYERS[player][conf];
+                const predictedSeed = preds.indexOf(team) + 1;
+                const accuracy = getTeamAccuracy(team, predictedSeed, conf);
+
+                let cls = '';
+                if (accuracy !== null) {
+                    if (accuracy >= 78.5) cls = 'accuracy-good';       // 0-3 seeds off
+                    else if (accuracy >= 57.1) cls = 'accuracy-ok';    // 4-6 seeds off
+                    else cls = 'accuracy-bad';                         // 7+ seeds off
+                }
+
+                html += `<td><span class="seed-badge ${cls}">${predictedSeed}</span></td>`;
+            });
+
+            html += `</tr>`;
+        });
+
+        html += `</tbody></table>`;
+    });
+
+    container.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════════════
+// INIT: Load cached standings if available
+// ═══════════════════════════════════════════════════════════
+
+(function init() {
+    const cached = localStorage.getItem('nbaJamStandings');
+    const cachedLogos = localStorage.getItem('nbaJamLogos');
+    const timestamp = localStorage.getItem('nbaJamTimestamp');
+
+    if (cachedLogos) {
+        try { teamLogos = JSON.parse(cachedLogos); } catch(e) {}
+    }
+
+    if (cached) {
+        try {
+            currentStandings = JSON.parse(cached);
+            if (timestamp) {
+                const d = new Date(timestamp);
+                document.getElementById('lastUpdated').textContent =
+                    `Last updated: ${d.toLocaleDateString()} ${d.toLocaleTimeString()} (cached)`;
+            }
+            renderAll();
+        } catch (e) {
+            console.warn('Could not load cached standings', e);
+        }
+    }
+})();
+</script>
+
+</body>
+</html>
