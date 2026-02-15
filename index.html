@@ -267,7 +267,7 @@
 <div class="header">
     <h1>NBA JAM</h1>
     <div class="subtitle">Season Prediction Scoreboard</div>
-    <div class="season">2024-25 Season</div>
+    <div class="season">2025-26 Season</div>
 </div>
 
 <div class="refresh-bar">
@@ -489,7 +489,7 @@ async function fetchStandings() {
     status.textContent = 'Fetching standings from ESPN...';
 
     try {
-        const url = 'https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?season=2025';
+        const url = 'https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?season=2026';
         const resp = await fetch(url);
 
         if (!resp.ok) throw new Error(`ESPN API returned ${resp.status}`);
